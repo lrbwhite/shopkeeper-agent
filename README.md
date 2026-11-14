@@ -157,12 +157,14 @@ cp .env.example .env
 ```bash
 DASHSCOPE_API_KEY=your_dashscope_api_key
 QDRANT_API_KEY=your_qdrant_api_key
+LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+LLM_API_KEY=your_llm_api_key
 ```
 
 在 `conf/app_config.yaml` 中确认：
 
 - `qdrant.url`：Qdrant Cloud 集群地址
-- `llm.model_name` / `llm.base_url`：OpenAI 兼容的模型服务
+- `llm.model_name`：模型名称；`llm.api_key` / `llm.base_url` 取自 `.env` 的 `LLM_API_KEY` / `LLM_BASE_URL`
 - `embedding.base_url` / `embedding.model`：OpenAI 兼容的 Embedding 服务
 - `db_meta` / `db_dw`：本地 MySQL 连接信息
 

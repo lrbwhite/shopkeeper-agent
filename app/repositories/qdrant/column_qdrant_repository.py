@@ -8,6 +8,7 @@ Repository 只关心集合存在和向量点如何稳定落库
 """
 
 import asyncio
+from dataclasses import dataclass
 
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.http.models import PointStruct
@@ -16,6 +17,14 @@ from qdrant_client.models import Distance, PointIdsList, VectorParams
 from app.conf.app_config import app_config
 from app.entities.column_info import ColumnInfo
 from app.repositories.qdrant.retry import with_transport_retry
+
+
+@dataclass
+class ColumnHit:
+    """带相似度分数的字段命中，供召回节点按字段聚合与截断"""
+
+    column_info: ColumnInfo
+    score: float
 
 
 class ColumnQdrantRepository:
@@ -79,8 +88,8 @@ class ColumnQdrantRepository:
 
     async def search(
         self, embedding: list[float], score_threshold: float = 0.6, limit: int = 20
-    ) -> list[ColumnInfo]:
-        """按向量相似度检索字段元数据，并还原为 ColumnInfo 实体"""
+    ) -> list[ColumnHit]:
+        """按向量相似度检索字段元数据，并保留相似度分数"""
         result = await with_transport_retry(
             lambda: self.client.query_points(
                 collection_name=self.collection_name,
@@ -91,21 +100,26 @@ class ColumnQdrantRepository:
             action="字段向量检索",
         )
         # Qdrant 只保存字段元数据 payload，业务层继续使用 ColumnInfo；
-        # 解析放在重试之外，避免把数据问题误当成网络问题重试
-        return [ColumnInfo(**point.payload) for point in result.points]
+        # 分数留在命中结果里，上游才能按字段聚合和截断
+        return [
+            ColumnHit(column_info=ColumnInfo(**point.payload), score=point.score)
+            for point in result.points
+        ]
 
     async def search_many(
         self,
         embeddings: list[list[float]],
         score_threshold: float = 0.6,
         limit: int = 20,
-    ) -> list[list[ColumnInfo]]:
+    ) -> list[list[ColumnHit]]:
         """按并发上限批量检索，返回顺序与传入向量顺序一致"""
         semaphore = asyncio.Semaphore(app_config.recall.max_concurrency)
 
-        async def search_one(embedding: list[float]) -> list[ColumnInfo]:
+        async def search_one(embedding: list[float]) -> list[ColumnHit]:
             # 并发数由配置控制，避免一次召回把 Qdrant Cloud 连接池打满
             async with semaphore:
                 return await self.search(embedding, score_threshold, limit)
 
-        return await asyncio.gather(*(search_one(embedding) for embedding in embeddings))
+        return await asyncio.gather(
+            *(search_one(embedding) for embedding in embeddings)
+        )

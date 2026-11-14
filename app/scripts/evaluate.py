@@ -141,6 +141,15 @@ def coverage(predicted: list[str], expected: list[str]) -> float | None:
     return round(hit / len(expected), 4)
 
 
+def precision(predicted: list[str], expected: list[str]) -> float | None:
+    """候选中有多少是期望字段，用来观察召回噪声，没有期望值或没有候选时返回 None"""
+
+    if not expected or not predicted:
+        return None
+    hit = len(set(expected) & set(predicted))
+    return round(hit / len(predicted), 4)
+
+
 def contain_rate(text: str, tokens: list[str]) -> float | None:
     """检查 SQL 中出现了多少期望的表名或关键字，只用于粗筛明显错误"""
 
@@ -172,6 +181,7 @@ async def run_recall(question: EvalQuestion, context: DataAgentContext) -> dict:
             "expected": len(expected),
             "predicted": 0,
             "coverage": None,
+            "precision": None,
             "keywords": len(state.get(keyword_key, [])),
             "latency_ms": None,
             "error": suggest_error,
@@ -184,6 +194,7 @@ async def run_recall(question: EvalQuestion, context: DataAgentContext) -> dict:
                 predicted = [entity.id for entity in state[state_key]]
                 entry["predicted"] = len(predicted)
                 entry["coverage"] = coverage(predicted, expected)
+                entry["precision"] = precision(predicted, expected)
             except Exception as exc:
                 entry["error"] = f"{type(exc).__name__}: {exc}"
             finally:
@@ -266,6 +277,15 @@ def build_summary(records: list[dict]) -> dict:
         )
         summary["recall"][f"{channel}_errors"] = sum(
             1 for entry in entries if entry["error"]
+        )
+        # 精度只在声明了期望值且确实召回了候选的题目上统计
+        precisions = [
+            entry["precision"]
+            for entry in entries
+            if entry.get("precision") is not None
+        ]
+        summary["recall"][f"{channel}_avg_precision"] = (
+            round(mean(precisions), 4) if precisions else None
         )
         latencies = [
             entry["latency_ms"]
@@ -422,6 +442,7 @@ def print_summary(summary: dict) -> None:
         print(
             f"{channel:>6} 覆盖率={summary['recall'][f'{channel}_coverage']}"
             f" 命中率={summary['recall'][f'{channel}_hit']}"
+            f" 精确率={summary['recall'][f'{channel}_avg_precision']}"
             f" 候选数={summary['recall'][f'{channel}_candidates']}"
             f" 错误数={summary['recall'][f'{channel}_errors']}"
             f" 耗时={summary['recall'][f'{channel}_avg_latency_ms']}ms"

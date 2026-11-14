@@ -49,3 +49,7 @@ llm:
 recall:
   # 单次召回允许的最大并发检索数，避免把 Qdrant Cloud 连接池打满
   max_concurrency: 8
+  # 字段召回的最低相似度；0.70 在两次采样中都会误伤边缘字段，回退到 0.65
+  column_score_threshold: 0.65
+  # 最终进入上下文的字段数量上限
+  column_top_k: 6

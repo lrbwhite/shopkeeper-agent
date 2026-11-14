@@ -93,6 +93,10 @@ class RecallConfig:
 
     # 单次召回允许的最大并发检索数
     max_concurrency: int
+    # 字段召回的最低相似度，低于该分数的候选直接丢弃
+    column_score_threshold: float
+    # 最终进入上下文的字段数量上限
+    column_top_k: int
 
 
 @dataclass

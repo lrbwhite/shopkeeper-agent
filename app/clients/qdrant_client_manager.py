@@ -29,8 +29,10 @@ class QdrantClientManager:
         这里不在 __init__ 中直接初始化，是为了和项目的生命周期管理保持一致
         云端 Qdrant Cloud 通过 url + api_key 接入
         """
+        # 空字符串会让客户端误判为开启鉴权并强制 https，本地 Qdrant 必须传 None
         self.client = AsyncQdrantClient(
-            url=self.qdrant_config.url, api_key=self.qdrant_config.api_key,
+            url=self.qdrant_config.url,
+            api_key=self.qdrant_config.api_key or None,
             timeout=20,
         )
 

@@ -10,33 +10,37 @@ logging:
     level: INFO
 
 db_meta:
-  host: localhost
+  host: ${oc.env:DB_META_HOST,localhost}
   port: 3306
+  # 用户名由 docker/mysql 下的初始化脚本写死为 didilili，不可随意改动
   user: didilili
-  password: dili123
+  password: ${oc.env:MYSQL_PASSWORD}
   database: meta
 
 db_dw:
-  host: localhost
+  host: ${oc.env:DB_DW_HOST,localhost}
   port: 3306
   user: didilili
-  password: dili123
+  password: ${oc.env:MYSQL_PASSWORD}
   database: dw
 
 qdrant:
   # Qdrant Cloud 集群地址，形如 https://xxxx.cloud.qdrant.io:6333
-  url: https://4b38ba86-8114-4238-9239-54ad8df7a3e2.us-west-1-0.aws.cloud.qdrant.io
-  api_key: ${oc.env:QDRANT_API_KEY}
+  # 本地容器化时由 compose 覆盖为 http://qdrant:6333
+  url: ${oc.env:QDRANT_URL,https://4b38ba86-8114-4238-9239-54ad8df7a3e2.us-west-1-0.aws.cloud.qdrant.io}
+  # 本地 Qdrant 不开鉴权，留空即可
+  api_key: ${oc.env:QDRANT_API_KEY,""}
   embedding_size: 1024
 
 embedding:
-  # 阿里云百炼的 OpenAI 兼容接口，text-embedding-v4 默认输出 1024 维
-  base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
-  api_key: ${oc.env:DASHSCOPE_API_KEY}
-  model: qwen3.7-text-embedding-flash
+  # 默认走本地 TEI 容器，bge-large-zh-v1.5 输出 1024 维，与 embedding_size 一致
+  # 换回云端 OpenAI 兼容服务时用环境变量覆盖这三项
+  base_url: ${oc.env:EMBEDDING_BASE_URL,http://localhost:8080/v1}
+  api_key: ${oc.env:EMBEDDING_API_KEY,EMPTY}
+  model: ${oc.env:EMBEDDING_MODEL,BAAI/bge-large-zh-v1.5}
 
 es:
-  host: localhost
+  host: ${oc.env:ES_HOST,localhost}
   port: 9200
   index_name: data_agent
 

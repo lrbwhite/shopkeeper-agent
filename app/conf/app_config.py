@@ -56,7 +56,8 @@ class QdrantConfig:
     """Qdrant 连接与向量维度配置"""
 
     url: str
-    api_key: str
+    # 本地容器化 Qdrant 不开鉴权，api_key 允许为空
+    api_key: str | None
     embedding_size: int
 
 

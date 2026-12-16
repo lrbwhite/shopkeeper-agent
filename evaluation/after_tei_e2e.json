@@ -1,0 +1,1826 @@
+{
+  "meta": {
+    "generated_at": "2026-12-16T22:03:31",
+    "git_commit": "838b36e",
+    "llm_model": "deepseek-v4-pro-0813",
+    "embedding_model": "BAAI/bge-large-zh-v1.5",
+    "dataset": "evaluation\\questions.jsonl",
+    "mode": "e2e",
+    "limit": 0
+  },
+  "summary": {
+    "questions": 20,
+    "recall": {
+      "column_coverage": null,
+      "column_hit": null,
+      "column_candidates": null,
+      "column_errors": 0,
+      "column_avg_precision": null,
+      "column_avg_latency_ms": null,
+      "metric_coverage": null,
+      "metric_hit": null,
+      "metric_candidates": null,
+      "metric_errors": 0,
+      "metric_avg_precision": null,
+      "metric_avg_latency_ms": null,
+      "value_coverage": null,
+      "value_hit": null,
+      "value_candidates": null,
+      "value_errors": 0,
+      "value_avg_precision": null,
+      "value_avg_latency_ms": null
+    },
+    "e2e": {
+      "success_rate": 1,
+      "p50_latency_ms": 67808.5,
+      "p95_latency_ms": 134066.0,
+      "avg_llm_calls": 4,
+      "avg_total_tokens": 8216.0,
+      "avg_sql_keyword_coverage": 0.875,
+      "avg_table_hit_coverage": 0.9083,
+      "failed_ids": []
+    }
+  },
+  "questions": [
+    {
+      "id": "q001",
+      "query": "订单总金额是多少",
+      "type": "single_table",
+      "e2e": {
+        "latency_ms": 24308.3,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 4893,
+        "sql": "SELECT SUM(order_amount) AS 订单总金额 FROM fact_order;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 730.1,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 12744.0,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 493.2,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 493.2,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 43.7,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 21.6,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3851.3,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 2631.8,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 13.6,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 6421.4,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 2.5,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 0.9,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q002",
+      "query": "一共卖出了多少件商品",
+      "type": "single_table",
+      "e2e": {
+        "latency_ms": 70415.4,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 8483,
+        "sql": "SELECT COALESCE(SUM(order_quantity), 0) AS 总件数 FROM fact_order;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 55078.2,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 489.8,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 596.9,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 49.4,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 20.1,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3928.5,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 5086.5,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 6.2,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 9599.9,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 3.5,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 3.3,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q003",
+      "query": "订单总数有多少",
+      "type": "single_table",
+      "e2e": {
+        "latency_ms": 33249.3,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 5578,
+        "sql": "SELECT COUNT(order_id) AS 订单总数 FROM fact_order;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.9,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 23591.9,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 119.7,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 468.3,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 48.4,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 3.9,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 4388.1,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 4395.3,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.8,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 4757.6,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 2.2,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 2.7,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q004",
+      "query": "各会员等级的客户数量",
+      "type": "single_table",
+      "e2e": {
+        "latency_ms": 67808.5,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 8226,
+        "sql": "SELECT member_level AS 会员等级, COUNT(customer_id) AS 客户数量 FROM dim_customer GROUP BY member_level;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.7,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 57888.4,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 435.8,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 591.8,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 57.9,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 4.2,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 2969.7,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 4084.2,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.3,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 5214.1,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 5.0,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 4.0,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q005",
+      "query": "统计华北地区的销售额",
+      "type": "multi_table",
+      "e2e": {
+        "latency_ms": 32255.7,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 6312,
+        "sql": "SELECT SUM(fact_order.order_amount) AS 销售额 FROM fact_order INNER JOIN dim_region ON fact_order.region_id = dim_region.region_id WHERE dim_region.region_name = '华北';",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.5,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 20517.9,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 434.2,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 553.1,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 77.1,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 4.3,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 4300.5,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 5762.4,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.5,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 5387.4,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 10.2,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 2.9,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q006",
+      "query": "华东地区卖出了多少件商品",
+      "type": "multi_table",
+      "e2e": {
+        "latency_ms": 37110.1,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 6478,
+        "sql": "SELECT SUM(f.order_quantity) AS 件数\nFROM fact_order f\nJOIN dim_region r ON f.region_id = r.region_id\nWHERE r.region_name = '华东';",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 23112.0,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 621.8,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 734.7,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 76.9,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 5.3,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 6199.7,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 5506.6,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.9,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 7023.4,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 2.5,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.5,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q007",
+      "query": "每个品类的销售额",
+      "type": "multi_table",
+      "e2e": {
+        "latency_ms": 40143.7,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 6759,
+        "sql": "SELECT d.category AS 品类, SUM(f.order_amount) AS 销售额 FROM dim_product d JOIN fact_order f ON d.product_id = f.product_id GROUP BY d.category;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 22173.1,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 521.6,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 580.9,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 48.4,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 4.5,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 5169.0,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 2669.7,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.6,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 12185.0,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 4.4,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 2.6,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q008",
+      "query": "各省份的订单数量",
+      "type": "multi_table",
+      "e2e": {
+        "latency_ms": 71689.3,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 8908,
+        "sql": "SELECT d.province AS 省份, COUNT(f.order_id) AS 订单数量\nFROM dim_region d\nLEFT JOIN fact_order f ON d.region_id = f.region_id\nGROUP BY d.province;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 28100.7,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 768.0,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 688.3,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 49.2,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 7.2,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 4648.7,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 26700.6,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.0,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 16084.6,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 9.2,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.4,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q009",
+      "query": "GMV 是多少",
+      "type": "metric",
+      "e2e": {
+        "latency_ms": 19702.0,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 4656,
+        "sql": "SELECT SUM(order_amount) AS GMV FROM fact_order;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 11724.2,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 411.5,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 475.6,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 27.2,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 3.1,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3108.6,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 3682.2,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.2,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 3799.0,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.7,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.4,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q010",
+      "query": "平均订单金额是多少",
+      "type": "metric",
+      "e2e": {
+        "latency_ms": 34428.9,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 5730,
+        "sql": "SELECT AVG(order_amount) AS 平均订单金额 FROM fact_order",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.7,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 22675.5,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 114.1,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 558.0,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 49.2,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 3.2,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3092.1,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 4726.2,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 2.0,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 6441.8,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 2.1,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.8,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q011",
+      "query": "本月成交总额",
+      "type": "metric",
+      "e2e": {
+        "latency_ms": 126299.2,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 12353,
+        "sql": "SELECT SUM(fact_order.order_amount) AS `成交总额`\nFROM fact_order\nWHERE fact_order.date_id >= 20261201 AND fact_order.date_id < 20270101;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.4,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 38708.6,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 662.6,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 618.8,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 49.7,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 4.1,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3010.0,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 15687.2,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.4,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 71216.8,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.5,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 0.8,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 0.5,
+        "table_hit_coverage": 0.5
+      }
+    },
+    {
+      "id": "q012",
+      "query": "客单价是多少",
+      "type": "metric",
+      "e2e": {
+        "latency_ms": 30435.0,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 5512,
+        "sql": "SELECT AVG(order_amount) AS 客单价 FROM fact_order;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.4,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 11250.4,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 196.5,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 591.1,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 35.3,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 2.6,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3454.5,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 4544.4,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.4,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 14028.8,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.4,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.0,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q013",
+      "query": "华为品牌的销售额是多少",
+      "type": "value_filter",
+      "e2e": {
+        "latency_ms": 22363.0,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 5904,
+        "sql": "SELECT SUM(f.order_amount) AS 销售额 FROM fact_order f INNER JOIN dim_product p ON f.product_id = p.product_id WHERE p.brand = '华为';",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 12463.8,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 560.3,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 560.0,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 86.8,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 5.2,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3776.6,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 3241.0,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.1,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 5531.9,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.9,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.1,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q014",
+      "query": "黄金会员贡献了多少销售额",
+      "type": "value_filter",
+      "e2e": {
+        "latency_ms": 35981.4,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 6240,
+        "sql": "SELECT SUM(f.order_amount) AS 销售额 FROM fact_order f JOIN dim_customer c ON f.customer_id = c.customer_id WHERE c.member_level = '黄金'",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 17698.2,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 197.5,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 539.6,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 57.9,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 3.8,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3523.0,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 4965.0,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.6,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 12754.0,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.5,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.5,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q015",
+      "query": "华东地区的订单数量",
+      "type": "value_filter",
+      "e2e": {
+        "latency_ms": 79310.4,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 9345,
+        "sql": "SELECT COUNT(f.order_id) AS 订单数量\nFROM fact_order f\nJOIN dim_region r ON f.region_id = r.region_id\nWHERE r.region_name = '华东';",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 57079.3,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 520.7,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 521.0,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 55.6,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 4.1,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 4038.3,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 11777.5,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.2,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 9906.4,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.7,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.2,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 0.5,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q016",
+      "query": "女客户的消费金额",
+      "type": "value_filter",
+      "e2e": {
+        "latency_ms": 107126.4,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 10802,
+        "sql": "SELECT SUM(f.order_amount) AS 消费金额\nFROM fact_order f\nJOIN dim_customer c ON f.customer_id = c.customer_id\nWHERE c.gender = '女';",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.5,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 65818.6,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 601.6,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 602.5,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 59.2,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 4.4,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 6211.4,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 4160.0,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.4,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 34470.8,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.9,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.2,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q017",
+      "query": "最近三个月的销售额",
+      "type": "relative_time",
+      "e2e": {
+        "latency_ms": 107581.7,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 11331,
+        "sql": "SELECT SUM(order_amount) AS `销售额`\nFROM fact_order\nWHERE date_id BETWEEN 20260916 AND 20261216;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.7,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 25763.0,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 226.6,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 423.6,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 68.9,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 6.3,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 4837.7,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 27049.3,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.1,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 54321.3,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 2.1,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.0,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 0.5,
+        "table_hit_coverage": 0.5
+      }
+    },
+    {
+      "id": "q018",
+      "query": "本季度的订单数量",
+      "type": "relative_time",
+      "e2e": {
+        "latency_ms": 141520.5,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 13374,
+        "sql": "SELECT COUNT(order_id) AS 订单数量\nFROM fact_order\nWHERE date_id BETWEEN 20261001 AND 20261216",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 63676.0,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 592.5,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 545.0,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 45.8,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 4.1,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 2868.2,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 8092.3,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.3,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 69132.7,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.6,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.1,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 0.0,
+        "table_hit_coverage": 0.5
+      }
+    },
+    {
+      "id": "q019",
+      "query": "上个月的 GMV",
+      "type": "relative_time",
+      "e2e": {
+        "latency_ms": 103575.6,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 10315,
+        "sql": "SELECT SUM(f.order_amount) AS GMV\nFROM fact_order f\nJOIN dim_date d ON f.date_id = d.date_id\nWHERE d.year = 2026 AND d.month = 11;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.4,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 26172.4,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 519.9,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 519.7,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 48.4,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 5.0,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 3008.0,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 12281.0,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.1,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 64566.9,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 10.3,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 2.8,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 1.0
+      }
+    },
+    {
+      "id": "q020",
+      "query": "去年同期各品类的销售额",
+      "type": "relative_time",
+      "e2e": {
+        "latency_ms": 134066.0,
+        "success": true,
+        "error": null,
+        "llm_calls": 4,
+        "total_tokens": 13122,
+        "sql": "SELECT d.category AS 品类, SUM(f.order_amount) AS 销售额\nFROM fact_order f\nJOIN dim_product d ON f.product_id = d.product_id\nWHERE f.date_id = 20251216\nGROUP BY d.category;",
+        "trace": [
+          {
+            "node": "extract_keywords",
+            "status": "success",
+            "latency_ms": 0.3,
+            "error": null
+          },
+          {
+            "node": "suggest_keywords",
+            "status": "success",
+            "latency_ms": 43318.9,
+            "error": null
+          },
+          {
+            "node": "recall_column",
+            "status": "success",
+            "latency_ms": 322.0,
+            "error": null
+          },
+          {
+            "node": "recall_metric",
+            "status": "success",
+            "latency_ms": 636.6,
+            "error": null
+          },
+          {
+            "node": "recall_value",
+            "status": "success",
+            "latency_ms": 54.9,
+            "error": null
+          },
+          {
+            "node": "merge_retrieved_info",
+            "status": "success",
+            "latency_ms": 6.0,
+            "error": null
+          },
+          {
+            "node": "filter_metric",
+            "status": "success",
+            "latency_ms": 2758.8,
+            "error": null
+          },
+          {
+            "node": "filter_table",
+            "status": "success",
+            "latency_ms": 63559.3,
+            "error": null
+          },
+          {
+            "node": "add_extra_context",
+            "status": "success",
+            "latency_ms": 1.6,
+            "error": null
+          },
+          {
+            "node": "generate_sql",
+            "status": "success",
+            "latency_ms": 26523.5,
+            "error": null
+          },
+          {
+            "node": "validate_sql",
+            "status": "success",
+            "latency_ms": 1.8,
+            "error": null
+          },
+          {
+            "node": "run_sql",
+            "status": "success",
+            "latency_ms": 1.3,
+            "error": null
+          }
+        ],
+        "sql_keyword_coverage": 1.0,
+        "table_hit_coverage": 0.6667
+      }
+    }
+  ]
+}

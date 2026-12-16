@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+.git
+.env
+logs
+frontend
+node_modules
+evaluation
+docs
+study-note

@@ -93,9 +93,9 @@ flowchart TD
 | --- | --- | --- |
 | 数仓 | MySQL 8.0 | 事实表、维度表与分析型查询环境 |
 | 元数据库 | MySQL + SQLAlchemy | 表、字段、指标、字段指标关系 |
-| 向量检索 | Qdrant Cloud | 字段与指标的多视角向量索引 |
+| 向量检索 | Qdrant（Cloud 或本地容器） | 字段与指标的多视角向量索引 |
 | 全文检索 | Elasticsearch 8.x | 字段真实取值与枚举值 |
-| Embedding | OpenAI 兼容接口（阿里云百炼） | 文本向量化，无需本地部署模型 |
+| Embedding | TEI + bge-large-zh-v1.5（本地容器） | 文本向量化，1024 维，不依赖云端向量额度 |
 | 智能体编排 | LangGraph | 固定 DAG、条件边、节点 trace |
 | 模型接入 | LangChain / langchain-openai | 统一调用、重试与超时控制 |
 | 后端 | FastAPI | 依赖注入、生命周期、SSE 流式响应 |
@@ -120,27 +120,72 @@ shopkeeper-agent/
 │   ├── scripts/          # 元数据构建、离线评测
 │   └── services/         # 元数据构建服务、问数编排服务
 ├── conf/                 # app_config.yaml、meta_config.yaml
-├── docker/               # docker-compose（仅 ES）、MySQL 初始化 SQL
+├── docker/               # 全栈 docker-compose、后端 Dockerfile、MySQL 初始化 SQL、ES 镜像
 ├── evaluation/           # 评测集与各阶段报告
-├── frontend/             # React + Vite 前端
+├── frontend/             # React + Vite 前端，含 Dockerfile 与 nginx 配置
 ├── plan/                 # 改造计划与阶段性总结
 ├── prompts/              # 关键词扩展、过滤、SQL 生成与修正模板
+├── tests/                # 不依赖 LLM 的最小回归测试
 ├── main.py               # FastAPI 入口
 └── pyproject.toml
 ```
 
 ## 快速开始
 
-### 1. 环境要求
+### 一键启动（Docker Compose）
+
+全栈容器化：MySQL、Elasticsearch、Qdrant、后端、前端都在同一个 compose 里，元数据知识库由一次性初始化任务自动构建。
+
+```bash
+cp .env.example .env    # 填入 LLM Key 与 MySQL 密码
+```
+
+启动前需要先把 Embedding 模型放进 `tei_models` 卷（约 1.3 GB，只需一次）：
+
+```bash
+docker run --rm -v docker_tei_models:/data -e HF_ENDPOINT=https://hf-mirror.com \
+  python:3.12-slim sh -c "pip install -q huggingface_hub && hf download BAAI/bge-large-zh-v1.5 --local-dir /data/bge-large-zh-v1.5"
+```
+
+卷名带 compose 项目名前缀，默认取 compose 文件所在目录名 `docker`；改了项目名要同步改这条命令。
+
+```bash
+docker compose -f docker/docker-compose.yaml up -d --build
+```
+
+| 服务 | 地址 |
+| --- | --- |
+| 前端 | http://localhost:15173 |
+| 后端 | http://localhost:8000 |
+| MySQL | localhost:3307 |
+| Elasticsearch | http://localhost:9200 |
+| Qdrant | http://localhost:7333 |
+| Embedding（TEI） | http://localhost:8080 |
+
+启动顺序由健康检查保证：三个存储就绪后执行一次 `meta-build`，构建成功 `backend` 才启动。
+
+```bash
+# 查看初始化任务日志
+docker compose -f docker/docker-compose.yaml logs meta-build
+
+# 重新构建元数据知识库（幂等，可重复执行）
+docker compose -f docker/docker-compose.yaml run --rm meta-build
+```
+
+LLM 仍走云端服务，需要在 `.env` 填 Key，这是唯一无法容器化的外部依赖。Embedding 由 compose 内的 TEI 容器提供，模型必须按上面的步骤预下载：hf-mirror 的响应缺少 ETag 头，TEI 自带下载器会反复报 `Header etag is missing`，而 huggingface.co 直连超时。
+
+### 本地开发
+
+#### 1. 环境要求
 
 - Python >= 3.14 与 [uv](https://docs.astral.sh/uv/)
-- MySQL 8.0（本地安装，不使用 Docker）
-- Docker（仅启动 Elasticsearch）
+- MySQL 8.0（本地安装）
+- Docker（启动 Elasticsearch 与 TEI Embedding）
 - Node.js 与 pnpm（前端）
-- 阿里云百炼 API Key（LLM 与 Embedding 共用）
+- 阿里云百炼 API Key（仅 LLM 使用）
 - Qdrant Cloud 集群地址与 API Key
 
-### 2. 克隆与安装
+#### 2. 克隆与安装
 
 ```bash
 git clone https://github.com/lrbwhite/shopkeeper-agent.git
@@ -148,32 +193,35 @@ cd shopkeeper-agent
 uv sync
 ```
 
-### 3. 配置密钥
+#### 3. 配置密钥
 
 ```bash
 cp .env.example .env
 ```
 
+必填项：
+
 ```bash
-DASHSCOPE_API_KEY=your_dashscope_api_key
+MYSQL_PASSWORD=your_db_password
+QDRANT_URL=https://your-cluster.us-west-1-0.aws.cloud.qdrant.io:6333
 QDRANT_API_KEY=your_qdrant_api_key
 LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 LLM_API_KEY=your_llm_api_key
 ```
 
-在 `conf/app_config.yaml` 中确认：
+`conf/app_config.yaml` 中仍需确认：
 
-- `qdrant.url`：Qdrant Cloud 集群地址
-- `llm.model_name`：模型名称；`llm.api_key` / `llm.base_url` 取自 `.env` 的 `LLM_API_KEY` / `LLM_BASE_URL`
+- `llm.model_name`：模型名称
 - `embedding.base_url` / `embedding.model`：OpenAI 兼容的 Embedding 服务
-- `db_meta` / `db_dw`：本地 MySQL 连接信息
 
-### 4. 初始化 MySQL
+数据库主机、ES 主机、Qdrant 地址与账号都支持环境变量覆盖，默认值见 `conf/app_config.yaml`。
 
-先创建账号（默认配置为 `didilili / dili123`，可修改配置）：
+#### 4. 初始化 MySQL
+
+先创建账号（默认用户 `didilili`，密码需与 `.env` 的 `MYSQL_PASSWORD` 一致）：
 
 ```sql
-CREATE USER IF NOT EXISTS 'didilili'@'localhost' IDENTIFIED BY 'dili123';
+CREATE USER IF NOT EXISTS 'didilili'@'localhost' IDENTIFIED BY 'your_db_password';
 ```
 
 再导入初始化脚本。脚本负责建库与授权，不会自动创建用户：
@@ -183,15 +231,15 @@ mysql -u root -p < docker/mysql/meta.sql
 mysql -u root -p < docker/mysql/dw.sql
 ```
 
-### 5. 启动 Elasticsearch
+#### 5. 启动 Elasticsearch 与 TEI
 
 ```bash
-docker compose -f docker/docker-compose.yaml up -d
+docker compose -f docker/docker-compose.yaml up -d elasticsearch tei
 ```
 
-Compose 中仅保留 Elasticsearch（9200 端口）。MySQL 本地安装，Qdrant 与 Embedding 使用云端服务；Kibana、MySQL、Qdrant 容器均已注释。
+TEI 同样需要先按「一键启动」里的命令把模型预下载到 `tei_models` 卷，否则容器会在下载阶段反复失败。
 
-### 6. 构建元数据知识库
+#### 6. 构建元数据知识库
 
 ```bash
 uv run python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
@@ -201,7 +249,7 @@ uv run python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
 
 构建是幂等的，可连续执行两次验证：MySQL 行数、Qdrant points、ES docs 数量应保持一致。
 
-### 7. 启动后端
+#### 7. 启动后端
 
 ```bash
 uv run fastapi dev main.py
@@ -228,7 +276,7 @@ SSE 消息类型：
 | result | 最终查询结果 |
 | error | 全局异常或 SQL 重试耗尽 |
 
-### 8. 启动前端
+#### 8. 启动前端
 
 ```bash
 cd frontend
@@ -237,6 +285,14 @@ pnpm dev
 ```
 
 前端默认通过 Vite 代理把 `/api` 转发到 `http://127.0.0.1:8000`，可通过 `frontend/.env` 的 `VITE_DEV_PROXY_TARGET` 修改。
+
+#### 9. 回归测试
+
+```bash
+uv run python -m unittest discover -s tests -v
+```
+
+测试不依赖 LLM 与真实数据库，覆盖 SQL 校验失败 → 修正 → 超限降级这条路径。
 
 ## 评测
 

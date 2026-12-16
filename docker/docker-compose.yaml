@@ -1,36 +1,51 @@
 services:
-  # MySQL 改为本地原生安装，不再通过 Docker 启动
-  # mysql:
-  #   image: mysql:8.0
-  #   container_name: mysql
-  #   restart: unless-stopped
-  #   environment:
-  #     MYSQL_ROOT_PASSWORD: dili123
-  #     MYSQL_USER: didilili
-  #     MYSQL_PASSWORD: dili123
-  #   ports:
-  #     - "3306:3306"
-  #   volumes:
-  #     - mysql_data:/var/lib/mysql
-  #     - ./mysql:/docker-entrypoint-initdb.d
-  #   command: --character-set-server=utf8mb4
-  #     --collation-server=utf8mb4_general_ci
+  # 元数据库与数仓共用同一实例，初始化脚本在 docker/mysql 下
+  mysql:
+    image: mysql:8.0
+    container_name: shopkeeper-mysql
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      # 用户名必须与 docker/mysql 初始化脚本里的授权对象一致
+      MYSQL_USER: didilili
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    ports:
+      # 宿主机端口用 3307，避免与本地原生 MySQL 的 3306 冲突；容器内仍是 3306
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
 
   elasticsearch:
     build: ./elasticsearch
-    container_name: elasticsearch
+    container_name: shopkeeper-elasticsearch
     restart: unless-stopped
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
     ports:
       - "9200:9200"
     volumes:
       - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
   # Kibana 仅用于可视化调试，项目代码不依赖，按需启用
   # kibana:
   #   image: kibana:8.19.10
-  #   container_name: kibana
+  #   container_name: shopkeeper-kibana
   #   restart: unless-stopped
   #   environment:
   #     ELASTICSEARCH_HOSTS: http://elasticsearch:9200
@@ -39,18 +54,106 @@ services:
   #   depends_on:
   #     - elasticsearch
 
-  # Qdrant 改用 Qdrant Cloud，不再通过 Docker 启动
-  # qdrant:
-  #   image: qdrant/qdrant:v1.16
-  #   container_name: qdrant
-  #   restart: unless-stopped
-  #   ports:
-  #     - "6333:6333" # HTTP
-  #     - "6334:6334" # gRPC
-  #   volumes:
-  #     - qdrant_data:/qdrant/storage
+  qdrant:
+    image: qdrant/qdrant:v1.16
+    container_name: shopkeeper-qdrant
+    restart: unless-stopped
+    ports:
+      # 宿主机端口避开 6260-6359，这一段被 Windows WinNAT 保留，无法绑定
+      - "7333:6333" # HTTP
+      - "7334:6334" # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # 本地 Embedding 服务：TEI + bge-large-zh-v1.5（1024 维），不依赖云端向量额度
+  # 模型需先用 huggingface_hub 预下载到 tei_models 卷：hf-mirror 的响应缺少 ETag 头，
+  # TEI 自带下载器会反复报 Header etag is missing，huggingface.co 直连又超时
+  tei:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.6
+    container_name: shopkeeper-tei
+    restart: unless-stopped
+    command: ["--model-id", "/data/bge-large-zh-v1.5", "--port", "8080"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - tei_models:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+  # 一次性初始化任务：把数仓表结构与样例数据向量化写入 Qdrant 与 Elasticsearch
+  # 幂等可重入，失败时 backend 不会启动
+  meta-build:
+    build:
+      context: ..
+      dockerfile: docker/backend/Dockerfile
+    container_name: shopkeeper-meta-build
+    env_file: ../.env
+    environment:
+      DB_META_HOST: mysql
+      DB_DW_HOST: mysql
+      ES_HOST: elasticsearch
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ""
+      EMBEDDING_BASE_URL: http://tei:8080/v1
+    command: ["python", "-m", "app.scripts.build_meta_knowledge", "-c", "conf/meta_config.yaml"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      tei:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/backend/Dockerfile
+    container_name: shopkeeper-backend
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DB_META_HOST: mysql
+      DB_DW_HOST: mysql
+      ES_HOST: elasticsearch
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ""
+      EMBEDDING_BASE_URL: http://tei:8080/v1
+    depends_on:
+      meta-build:
+        condition: service_completed_successfully
+      tei:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: shopkeeper-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # 5173 落在 Windows 动态端口池（1024-15000）内，会被 WinNAT 划为保留段，
+      # 选池外端口避免重启后再次 bind 失败
+      - "15173:80"
 
 volumes:
-  # mysql_data:
+  mysql_data:
   es_data:
-  # qdrant_data:
+  qdrant_data:
+  tei_models:
